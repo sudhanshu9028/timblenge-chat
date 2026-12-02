@@ -7,7 +7,7 @@ export const frontmatter = {
   title: 'OmeTV App Not in the App Store? What Happened and What to Use Instead',
   seoTitle: 'OmeTV App Not in the App Store? What Happened',
   description:
-    "Can't find the OmeTV app on your iPhone? We checked Apple's listings on 10 October 2026. What happened, what still works, and what to use instead.",
+    "Can't find the OmeTV app on your iPhone? We checked Apple's listings on 3 December 2026. What happened, what still works, and what to use instead.",
   keywords: [
     'ometv app',
     'why is ometv not in app store',
@@ -18,7 +18,7 @@ export const frontmatter = {
     'apps like ometv',
   ],
   publishedDate: '2026-10-10',
-  modifiedDate: '2026-10-10',
+  modifiedDate: '2026-12-03',
   author: 'Anoniz Team',
   readTime: '3 min read',
   category: 'Comparisons',
@@ -28,17 +28,17 @@ export const faqItems = [
   {
     question: 'Why is OmeTV not in the App Store?',
     answer:
-      "Apple and Google removed OmeTV from their Australian stores in October 2025, after Australia's eSafety regulator warned that adults were using it to groom children. When we searched Apple's App Store listings on 10 October 2026, no official OmeTV app appeared for the US, India, the UK or Australia. Apple has not published a reason for the wider absence.",
+      "Apple and Google removed OmeTV from their Australian stores in October 2025, after Australia's eSafety regulator warned that adults were using it to groom children. When we checked on 3 December 2026, the App Store link on OmeTV's own website returned no app in the US, the UK, India, Australia or Germany. Apple has not published a reason for the wider absence.",
   },
   {
     question: 'Is OmeTV still available on Android?',
     answer:
-      'When we checked on 10 October 2026, the OmeTV listing on Google Play was still live, and the OmeTV website still worked in a browser. Store availability can change without notice, so check the listing yourself before relying on it.',
+      'Yes. When we checked on 3 December 2026, OmeTV Chat was still on Google Play with more than 10 million downloads, and the OmeTV website still worked in a browser. Store availability can change without notice, so check the listing yourself.',
   },
   {
     question: 'Is it safe to download an app with a similar name?',
     answer:
-      'Be careful. Searching for OmeTV brings up similarly named apps from developers that have nothing to do with it. Check the developer name and recent reviews before installing, and never install an APK file or a configuration profile from a website to get around a missing store listing.',
+      'Be careful. Searching for OmeTV now brings up apps such as "Ome TV: More Friends", an offline party game released on 29 November 2026 by a developer with no link to OmeTV. Check the developer name before installing, and never install an APK file or a configuration profile from a website.',
   },
 ];
 
@@ -86,19 +86,25 @@ export default function OmetvAppStore({ styles }) {
         . The Commissioner called it a "deeply risky app".
       </p>
       <p>
-        The gap now looks wider than one country. On 10 October 2026 we searched Apple's App Store
-        listings for the US, India, the UK and Australia, and no official OmeTV app came up in any
-        of them. That is our own check, not an announcement, and Apple hasn't said why.
+        The gap now looks wider than one country. We have checked since October, and on 3 December
+        2026 the App Store link on OmeTV's own website returned no app in the US, the UK, India,
+        Australia or Germany. That is our own check, not an announcement, and Apple hasn't said why.
       </p>
       <p>
-        Android is different. The Google Play listing was still live when we looked the same day,
-        and the OmeTV website still runs in a browser.
+        Android is different. OmeTV Chat is still on Google Play, with more than 10 million
+        downloads and an update on 19 October 2026, and the OmeTV website still runs in a browser.
       </p>
 
       <h2 id="lookalikes">Be careful what you download instead</h2>
       <p>
         The App Store search doesn't come back empty. It returns similarly named apps from
         developers that have nothing to do with OmeTV, and that is where the risk is.
+      </p>
+      <p>
+        On 3 December the top results were "Ome TV: More Friends", released on 29 November and
+        described as an offline party game with "no strangers", and "Ome TV: FrameLab", a photo
+        framing tool. The same thing is happening to{' '}
+        <Link href="/blog/monkey-app-not-on-iphone">the Monkey app on iPhone</Link>.
       </p>
       <ul>
         <li>
@@ -130,11 +136,13 @@ export default function OmetvAppStore({ styles }) {
           mobile browser.
         </li>
         <li>
-          <strong>Chatroulette.</strong> The original random video site, and it runs in a browser.
+          <strong>Chatroulette.</strong> The original random video site. It runs in a browser, and
+          its iPhone app is listed as CR Video Chat.
         </li>
         <li>
-          <strong>Azar.</strong> A long-running app that still appeared in the App Store searches we
-          ran. It needs an account.
+          <strong>Azar.</strong> Still on both stores, but it now requires a profile photo and sells
+          its filters for gems. Here are{' '}
+          <Link href="/blog/apps-like-azar">apps like Azar, and the catch with each</Link>.
         </li>
         <li>
           <strong>Anoniz.</strong> Text and video in your browser, no account, adults only.

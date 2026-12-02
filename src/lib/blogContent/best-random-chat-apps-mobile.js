@@ -18,7 +18,7 @@ export const frontmatter = {
     'random chat no sign up mobile',
   ],
   publishedDate: '2026-06-14',
-  modifiedDate: '2026-10-24',
+  modifiedDate: '2026-12-03',
   author: 'Anoniz Team',
   readTime: '3 min read',
   category: 'Comparisons',
@@ -28,7 +28,7 @@ export const faqItems = [
   {
     question: "Why can't I find random chat apps on my iPhone?",
     answer:
-      'In February 2026 Apple added "random or anonymous chat" to the list of app types it may remove from the App Store without notice. When we searched on 24 October 2026, several well-known apps, including OmeTV\'s own, were missing. Most of them still work in Safari.',
+      'In February 2026 Apple added "random or anonymous chat" to the list of app types it may remove from the App Store without notice. When we checked on 3 December 2026, the iPhone apps of OmeTV and Monkey were both missing. Both still work in a browser.',
   },
   {
     question: 'Which random chat app needs no sign-up?',
@@ -71,8 +71,8 @@ export default function BestRandomChatAppsMobile({ styles }) {
         big names are gone from iPhone, and lookalikes have moved into the gap.
       </p>
       <p>
-        On 24 October 2026 we searched Apple's App Store in the US and India, checked Google Play
-        and opened every website. Here is what still works.
+        We first checked in October. On 3 December 2026 we searched Apple's App Store again, checked
+        Google Play and opened every website. Here is what still works.
       </p>
 
       <h2 id="why">Why random chat apps are disappearing from iPhone</h2>
@@ -124,8 +124,9 @@ export default function BestRandomChatAppsMobile({ styles }) {
       <div className={styles.comparisonCard}>
         <h3 className={styles.comparisonTitle}>2. Azar — the big app still on both stores</h3>
         <p>
-          Azar was the one major random video chat app we found on both Apple's App Store and Google
-          Play. Its latest iPhone version came out on 19 October 2026.
+          Azar is the biggest random video chat app we found on both Apple's App Store and Google
+          Play, with more than 100 million Android downloads. Its latest iPhone version came out on
+          12 November 2026.
         </p>
         <p>
           <strong>Works on:</strong> iPhone and Android apps. Recent versions ask for a name, a
@@ -141,7 +142,8 @@ export default function BestRandomChatAppsMobile({ styles }) {
         </p>
         <p>
           <strong>The catch:</strong> extra gender and country filters are paid, through in-app
-          "gems".
+          "gems". If that puts you off, here are{' '}
+          <Link href="/blog/apps-like-azar">apps like Azar, and what each one asks</Link>.
         </p>
       </div>
 
@@ -149,8 +151,8 @@ export default function BestRandomChatAppsMobile({ styles }) {
         <h3 className={styles.comparisonTitle}>3. OmeTV — browser on iPhone, app on Android</h3>
         <p>
           The iPhone app that OmeTV's own website links to returned no result in the US, India, the
-          UK or Australia on 24 October 2026. Apple and Google first removed it from Australian
-          stores over grooming concerns,{' '}
+          UK, Australia or Germany on 3 December 2026. Apple and Google first removed it from
+          Australian stores over grooming concerns,{' '}
           <a
             href="https://www.thedailyaus.com.au/news/ometv-removed-from-app-stores-over-child-grooming-concerns-27-10-2025"
             target="_blank"
@@ -171,16 +173,20 @@ export default function BestRandomChatAppsMobile({ styles }) {
       </div>
 
       <div className={styles.comparisonCard}>
-        <h3 className={styles.comparisonTitle}>4. Chatroulette — the original, browser only</h3>
+        <h3 className={styles.comparisonTitle}>
+          4. Chatroulette — the original, under another name
+        </h3>
         <p>
-          Chatroulette has been around since 2009 and still runs in a mobile browser. Our App Store
-          search found no Chatroulette app at all.
+          Chatroulette has been around since 2009. Its iPhone app is listed as CR Video Chat, which
+          is why searching the App Store for "Chatroulette" doesn't find it.
         </p>
         <p>
-          <strong>Works on:</strong> any phone browser.
+          <strong>Works on:</strong> any phone browser, CR Video Chat on iPhone, and its Android app
+          on Google Play.
         </p>
         <p>
-          <strong>The catch:</strong> no app means no notifications.
+          <strong>The catch:</strong> its homepage says you are shown photos of possible partners
+          before you match, so a selfie decides a lot.
         </p>
       </div>
 
@@ -201,8 +207,13 @@ export default function BestRandomChatAppsMobile({ styles }) {
       </div>
 
       <p>
-        Also missing on iPhone: Monkey. Its Android app is still on Google Play and its website
-        works, but it didn't appear in our App Store search.
+        Also missing on iPhone: Monkey. Its Android app is still on Google Play, and an unrelated
+        app now tops the App Store search, as we found when we checked{' '}
+        <Link href="/blog/monkey-app-not-on-iphone">what the App Store shows instead</Link>.
+      </p>
+      <p>
+        And the Omegle-style site Uhmegle now sends everyone to a different site called Umingle.
+        Here is <Link href="/blog/what-happened-to-uhmegle">what happened to Uhmegle</Link>.
       </p>
 
       <h2 id="install">Before you install any random chat app</h2>

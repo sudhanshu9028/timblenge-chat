@@ -38,7 +38,7 @@ export const faqItems = [
   {
     question: 'What replaced Omegle?',
     answer:
-      'A new generation of random chat platforms filled the gap, including Anoniz. These newer platforms were built with moderation and safety as a starting point rather than an afterthought — using AI-powered filtering, instant reporting, and interest-based matching that Omegle never had.',
+      'A new generation of random chat platforms filled the gap, including Anoniz. Many add things Omegle never had, such as interest-based matching and an 18+ confirmation, but how much moderation each one does varies a lot, so read their rules before you start.',
   },
   {
     question: 'Is random video chat still safe in 2026?',
@@ -185,8 +185,8 @@ export default function WhyOmegleShutDown({ styles }) {
       <p>
         Today's landscape looks meaningfully different from Omegle's heyday. Rather than one
         dominant platform, there's now a handful of solid options, each shaped by lessons learned
-        from watching Omegle's rise and fall. Anoniz is one of them — built specifically around the
-        idea that anonymous chat and strong safety practices aren't mutually exclusive.
+        from watching Omegle's rise and fall. Anoniz is one of them: no account, an 18+
+        confirmation, and no stored conversations.
       </p>
       <p>
         If you want a full side-by-side breakdown of the top options, we cover that in detail in{' '}

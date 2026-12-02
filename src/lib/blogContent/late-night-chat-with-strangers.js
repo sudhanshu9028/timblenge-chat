@@ -38,7 +38,7 @@ export const faqItems = [
   {
     question: 'Is anonymous chat available 24/7?',
     answer:
-      "Yes. Anoniz has no opening hours — because it connects you with people all over the world, there's always someone online, no matter what time zone you're in.",
+      'Yes, Anoniz has no opening hours. People join from many time zones, but at quiet hours there may be nobody free. Then text chat can offer our clearly labelled AI while we keep looking for a person.',
   },
   {
     question: "What if I'm dealing with serious sleep or mental health issues?",
@@ -134,9 +134,8 @@ export default function LateNightChatWithStrangers({ styles }) {
       </p>
       <p>
         On <Link href="/">a platform like Anoniz</Link>, you're matched with people from all over
-        the world, which means "2AM" is really just a local inconvenience, not a global one. There
-        is, quite literally, always someone awake and willing to chat — you just need to be matched
-        with them.
+        the world, so 2AM where you are is daytime somewhere else. Nobody can promise a person is
+        free at every moment, but your local hour isn't the limit it feels like.
       </p>
 
       <h2 id="good-conversation">How to Have a Good Late-Night Conversation</h2>

@@ -5,9 +5,9 @@ import FaqAccordion from '@/app/components/FaqAccordion';
 export const frontmatter = {
   slug: 'is-omegle-coming-back-2026',
   title: 'Is Omegle Coming Back? What omegle.com Is Running Now',
-  seoTitle: 'Is Omegle Coming Back? What omegle.com Shows (Nov 2026)',
+  seoTitle: 'Is Omegle Coming Back? What omegle.com Shows (Dec 2026)',
   description:
-    'Is Omegle coming back? The "launching soon" teaser has gone from omegle.com. What we verified in November 2026, who owns it, and what to check first.',
+    'Is Omegle coming back? The "launching soon" teaser has gone from omegle.com. What we verified in December 2026, who owns it, and what to check first.',
   keywords: [
     'is omegle coming back',
     'when is omegle coming back',
@@ -18,7 +18,7 @@ export const frontmatter = {
     'who owns omegle now',
   ],
   publishedDate: '2026-09-17',
-  modifiedDate: '2026-11-10',
+  modifiedDate: '2026-12-03',
   author: 'Anoniz Team',
   readTime: '3 min read',
   category: 'Culture',
@@ -26,9 +26,9 @@ export const frontmatter = {
 
 export const faqItems = [
   {
-    question: 'Is Omegle back in November 2026?',
+    question: 'Is Omegle back in December 2026?',
     answer:
-      'Not the original. The "launching soon" teaser has gone from omegle.com, and the code the site serves is a sign-in video chat app, last updated on 3 November 2026. Nobody has announced a launch or named a team, and there is no public sign that the original founder is involved.',
+      'Not the original. The "launching soon" teaser has gone from omegle.com, and the code the site serves is a sign-in video chat app, last updated on 2 December 2026. Nobody has announced a launch or named a team, and there is no public sign that the original founder is involved.',
   },
   {
     question: 'Who owns omegle.com now?',
@@ -75,7 +75,7 @@ export default function IsOmegleComingBack({ styles }) {
       <p>
         For most of the autumn, omegle.com promised "Omegle is launching soon", and that teaser has
         now gone. So is Omegle coming back, or is it already back? We have checked the domain record
-        and the site's code since 17 September 2026, most recently on 10 November.
+        and the site's code since 17 September 2026, most recently on 3 December.
       </p>
 
       <h2 id="short-answer">The short answer</h2>
@@ -93,8 +93,8 @@ export default function IsOmegleComingBack({ styles }) {
       <h2 id="launch-date">When is Omegle coming back?</h2>
       <p>
         There has been no announcement and no launch date. What changed is the site: the "launching
-        soon" teaser no longer appears in the code omegle.com serves, which was last updated on 3
-        November 2026.
+        soon" teaser no longer appears in the code omegle.com serves, which was last updated on 2
+        December 2026.
       </p>
       <p>
         The address now opens a video chat app that asks you to sign in and confirm you are 18,{' '}
@@ -105,7 +105,7 @@ export default function IsOmegleComingBack({ styles }) {
         >
           one review site reported on 3 November 2026
         </a>
-        . The code we checked on 10 November matches that description.
+        . The code we checked on 3 December still matches that description.
       </p>
 
       <h2 id="verified">What we can verify</h2>
@@ -208,8 +208,8 @@ export default function IsOmegleComingBack({ styles }) {
         Related:{' '}
         <Link href="/blog/why-did-omegle-shut-down-where-everyone-went-2026">
           the real story of why Omegle shut down
-        </Link>{' '}
-        and{' '}
+        </Link>
+        , <Link href="/blog/what-happened-to-uhmegle">what happened to Uhmegle</Link> and{' '}
         <Link href="/blog/best-omegle-alternatives-safe-free-random-chat">
           the best Omegle alternatives in 2026
         </Link>
