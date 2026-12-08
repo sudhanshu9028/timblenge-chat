@@ -213,7 +213,8 @@ export default function BestRandomChatAppsMobile({ styles }) {
       </p>
       <p>
         And the Omegle-style site Uhmegle now sends everyone to a different site called Umingle.
-        Here is <Link href="/blog/what-happened-to-uhmegle">what happened to Uhmegle</Link>.
+        Here is <Link href="/blog/what-happened-to-uhmegle">what happened to Uhmegle</Link>, and{' '}
+        <Link href="/blog/umingle-app">which Umingle app is real</Link>.
       </p>
 
       <h2 id="install">Before you install any random chat app</h2>

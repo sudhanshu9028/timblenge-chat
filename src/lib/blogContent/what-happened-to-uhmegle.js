@@ -14,11 +14,10 @@ export const frontmatter = {
     'uhmegle not working',
     'uhmegle umingle',
     'is umingle safe',
-    'umingle',
     'uhmegle alternative',
   ],
   publishedDate: '2026-12-03',
-  modifiedDate: '2026-12-03',
+  modifiedDate: '2026-12-08',
   author: 'Anoniz Team',
   readTime: '3 min read',
   category: 'Comparisons',
@@ -105,8 +104,8 @@ export default function WhatHappenedToUhmegle({ styles }) {
         people run both.
       </p>
       <p>
-        Its homepage showed "16968+ online" when we visited. That is Umingle's own count, and we
-        have no way to check it.
+        Its homepage showed "16968+ online" on 3 December, and the exact same figure again on 8
+        December. That is Umingle's own count, and we wouldn't read it as a live one.
       </p>
 
       <h2 id="what-it-asks">What Umingle asks of you</h2>
@@ -159,7 +158,9 @@ export default function WhatHappenedToUhmegle({ styles }) {
         nobody has said why.
       </p>
       <p>
-        If you go, go knowing what you're agreeing to. If you'd rather compare first, see{' '}
+        If you go, go knowing what you're agreeing to, and on a phone, check{' '}
+        <Link href="/blog/umingle-app">which Umingle app is the real one</Link>. If you'd rather
+        compare first, see{' '}
         <Link href="/blog/best-random-chat-apps-android-iphone-no-signup">
           which random chat apps still work, and the catch with each
         </Link>
