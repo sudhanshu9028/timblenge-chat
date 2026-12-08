@@ -2,12 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  PRIME_TIME_LABEL,
-  formatCountdown,
-  getLocalStartLabel,
-  getPrimeTimeState,
-} from '@/lib/primeTime';
+import { formatCountdown, getLocalStartLabel, getPrimeTimeState } from '@/lib/primeTime';
 import { track, EVENTS } from '@/lib/analytics';
 import styles from '@/styles/primeTime.module.scss';
 
@@ -23,23 +18,22 @@ const ONLINE_COUNT_MIN = 5;
  * something urgent to say. A component that shouts all day gets ignored by
  * the time it matters.
  *
+ * Times are always the reader's own: each visitor sees whichever Prime Time
+ * window suits their timezone (see primeTimeWindows.js).
+ *
  * @param {'full'|'compact'} variant  full for the homepage, compact for panels
+ * @param {boolean} showWhenLive      false where someone has just found
+ *                                    nobody free: "prime time is live" would
+ *                                    read as a joke at their expense
  */
-export default function PrimeTimeBanner({ variant = 'full' }) {
+export default function PrimeTimeBanner({ variant = 'full', showWhenLive = true }) {
   // Computed after mount only: the server cannot know the reader's timezone,
   // and a server/client mismatch on a countdown hydrates wrong.
   const [state, setState] = useState(null);
   const [onlineCount, setOnlineCount] = useState(0);
 
   useEffect(() => {
-    const tick = () =>
-      setState({
-        ...getPrimeTimeState(),
-        local: getLocalStartLabel(),
-        // IST is UTC+5:30; a matching offset means local time == the label,
-        // so printing both would just repeat itself.
-        localMatchesAnchor: new Date().getTimezoneOffset() === -330,
-      });
+    const tick = () => setState({ ...getPrimeTimeState(), local: getLocalStartLabel() });
     tick();
     const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
@@ -70,9 +64,8 @@ export default function PrimeTimeBanner({ variant = 'full' }) {
   if (!state) return null;
 
   const isLive = state.status === 'live';
-  const timeDetail = state.localMatchesAnchor
-    ? PRIME_TIME_LABEL
-    : `${PRIME_TIME_LABEL} · ${state.local} your time`;
+  if (isLive && !showWhenLive) return null;
+  const timeDetail = `${state.local} your time`;
 
   let headline;
   let detail;

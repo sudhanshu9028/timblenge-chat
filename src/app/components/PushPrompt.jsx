@@ -10,7 +10,7 @@ import styles from '@/styles/chatPanels.module.scss';
 const COPY = {
   after_chat: {
     button: 'Ping me when Anoniz is busy',
-    hint: 'One notification when 10+ people are online. Never more than once a day.',
+    hint: 'A heads-up before the busiest hour, or when 10+ people are online. Never more than once a day.',
     done: "We'll ping you when Anoniz gets busy.",
   },
   waiting: {

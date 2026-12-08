@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { getPanelPosts } from '@/lib/blogRegistry';
 import RiddleGame from './RiddleGame';
+import PrimeTimeBanner from './PrimeTimeBanner';
 import styles from '@/styles/chatPanels.module.scss';
 
 const ONLINE_COUNT_MIN = 5;
@@ -46,6 +47,9 @@ export default function WaitingOptions({
         We haven’t stopped — you’re still in the queue. Video is quiet right now, and text chat
         usually gets you talking sooner.
       </p>
+
+      {/* When to come back, in their own time. Hidden during the hour itself. */}
+      <PrimeTimeBanner variant="compact" showWhenLive={false} />
 
       <div className={styles.panelActions}>
         <button type="button" onClick={onSwitchToText} className={styles.btnPrimary}>

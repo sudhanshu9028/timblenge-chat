@@ -1,9 +1,9 @@
 // Records how busy the site actually is, hour by hour.
 //
-// The Prime Time slot in src/lib/primeTime.js is currently a researched guess.
-// This turns it into a measured fact: sample concurrency on a fixed interval
-// into a [dayOfWeek][hourUTC] histogram, and after a couple of weeks the real
-// peak is simply the highest average in the table.
+// The Prime Time windows in src/lib/primeTimeWindows.js were chosen from this
+// (Dec 2026): sample concurrency on a fixed interval into a
+// [dayOfWeek][hourUTC] histogram, and the peaks are simply the highest
+// averages in the table.
 //
 // Deliberately tiny: no database, no new dependency, and it reuses the
 // presence figure the socket server already computes.

@@ -92,11 +92,14 @@
     color: $color-message-system;
   }
 
-  // The "ping me when people are online" card, inline in the transcript.
+  // Shown when the AI takes over: the busiest hour, and (once per visit) the
+  // "ping me when people are online" card.
   .inlinePrompt {
     align-self: center;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-sm;
     width: 100%;
     max-width: 360px;
     margin: $spacing-xs 0;

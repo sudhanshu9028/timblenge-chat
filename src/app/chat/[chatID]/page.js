@@ -12,6 +12,7 @@ import { track, EVENTS } from '@/lib/analytics';
 import { bump, recordChatDuration } from '@/lib/profile';
 import WouldYouRather from '@/app/components/WouldYouRather';
 import PushPrompt from '@/app/components/PushPrompt';
+import PrimeTimeBanner from '@/app/components/PrimeTimeBanner';
 import { shouldOfferPushWhileWaiting } from '@/lib/push';
 import ViewOnceViewer, { ViewOnceBubble } from '@/app/components/ViewOnceViewer';
 import { prepareImage, emitWithAck } from '@/lib/viewOnce';
@@ -432,10 +433,11 @@ export default function ChatPage() {
       track(EVENTS.MATCH_BOT);
       bump({ aiChats: 1 });
 
-      // Finding the site empty is when "tell me when people are here" makes
-      // sense. Once per visit, so pressing Next doesn't repeat it. Decided
-      // here, not inside the updater: React may run an updater twice, and
-      // the second run would see the once-per-visit flag already set.
+      // Finding the site empty is the moment to say when it's busy, and to
+      // offer "tell me when people are here". The offer is once per visit, so
+      // pressing Next doesn't repeat it. Decided here, not inside the
+      // updater: React may run an updater twice, and the second run would see
+      // the once-per-visit flag already set.
       const offerPush = shouldOfferPushWhileWaiting();
       setMessages((prev) => [
         ...prev,
@@ -443,7 +445,7 @@ export default function ChatPage() {
           from: 'system',
           text: `No one's free right now — you're chatting with ${AI_DISPLAY_NAME}. We'll swap you to a real person as soon as one shows up.`,
         },
-        ...(offerPush ? [{ from: 'system', pushPrompt: true }] : []),
+        { from: 'system', emptySite: true, offerPush },
       ]);
 
       // Request greeting from server (server calls Gemini)
@@ -655,9 +657,10 @@ export default function ChatPage() {
             <SearchingState mode="text" onlineCount={onlineCount} aiAfterSeconds={aiAfterSeconds} />
           )}
           {messages.map((msg, index) =>
-            msg.pushPrompt ? (
+            msg.emptySite ? (
               <div key={index} className={styles.inlinePrompt}>
-                <PushPrompt eligible context="waiting" />
+                <PrimeTimeBanner variant="compact" showWhenLive={false} />
+                {msg.offerPush && <PushPrompt eligible context="waiting" />}
               </div>
             ) : (
               <div

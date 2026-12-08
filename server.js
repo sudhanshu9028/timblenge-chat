@@ -9,6 +9,7 @@ const pushStore = require('./src/server/pushStore');
 const matchStats = require('./src/server/matchStats');
 const viewOnce = require('./src/server/viewOnceImages');
 const { submitChangedUrls, getKey: getIndexNowKey } = require('./src/server/indexNow');
+const { PRIME_TIME_WINDOWS, windowFor } = require('./src/lib/primeTimeWindows');
 const {
   getRandomPersonality,
   getAutoDisconnectTime,
@@ -49,8 +50,7 @@ const PUSH_BUSY_THRESHOLD = num('PUSH_BUSY_THRESHOLD', 10);
 // Ignore a dip below the threshold shorter than this, so a single person
 // refreshing can't re-arm the alert.
 const PUSH_REARM_MS = num('PUSH_REARM_MS', 60 * 60 * 1000);
-// Prime Time — keep in sync with src/lib/primeTime.js (22:00 IST = 16:30 UTC).
-const PRIME_TIME_START_UTC_MINUTES = num('PRIME_TIME_START_UTC_MINUTES', 16 * 60 + 30);
+// Prime Time windows live in src/lib/primeTimeWindows.js, shared with the page.
 const PRIME_TIME_REMINDER_LEAD_MINUTES = 10;
 
 // Public origin, used for IndexNow submissions and the key file location.
@@ -415,29 +415,41 @@ app.prepare().then(() => {
     if (result.sent) console.info(`[push] busy alert sent to ${result.sent}`);
   }, 60 * 1000);
 
-  // Prime-time reminder, once a day, a few minutes before the window opens.
-  let lastPrimeReminderDay = null;
+  // Prime-time reminders: once a day per window, a few minutes before it
+  // opens, each to the subscribers whose timezone that window suits. One
+  // 10 PM IST reminder for everyone used to reach New York at 11:20 AM, and
+  // since it used up the day's one push, nothing else could follow it.
+  const lastPrimeReminderDay = new Map(); // window id -> UTC date sent
   setInterval(async () => {
     const now = new Date();
     const nowMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
-    const target = PRIME_TIME_START_UTC_MINUTES - PRIME_TIME_REMINDER_LEAD_MINUTES;
     const dayKey = now.toISOString().slice(0, 10);
 
-    if (lastPrimeReminderDay === dayKey) return;
-    if (nowMinutes < target || nowMinutes > target + 5) return;
+    for (const window of PRIME_TIME_WINDOWS) {
+      if (lastPrimeReminderDay.get(window.id) === dayKey) continue;
+      const target = window.startUtcMinutes - PRIME_TIME_REMINDER_LEAD_MINUTES;
+      const minutesPast = (nowMinutes - target + 24 * 60) % (24 * 60);
+      if (minutesPast > 5) continue;
 
-    lastPrimeReminderDay = dayKey;
-    const result = await pushStore.broadcast({
-      title: 'Prime time starts in 10 minutes',
-      body: '10 PM IST is when the most strangers are online.',
-      tag: 'anoniz-prime-time',
-      url: '/chat',
-    });
-    if (result.sent) console.info(`[push] prime time reminder sent to ${result.sent}`);
+      lastPrimeReminderDay.set(window.id, dayKey);
+      const result = await pushStore.broadcast(
+        {
+          title: 'Prime time starts in 10 minutes',
+          body: 'The busiest hour on Anoniz — the best time to find someone to talk to.',
+          tag: 'anoniz-prime-time',
+          url: '/chat',
+        },
+        { only: (record) => windowFor(record.tzOffset).id === window.id }
+      );
+      if (result.sent) {
+        console.info(`[push] prime time (${window.id}) reminder sent to ${result.sent}`);
+      }
+    }
   }, 60 * 1000);
 
-  // Turns the Prime Time guess into a measured fact. Read this after a couple
-  // of weeks and move START_UTC_MINUTES in src/lib/primeTime.js to match.
+  // Measures how busy each hour really is. The Prime Time windows in
+  // src/lib/primeTimeWindows.js were chosen from this; re-read it every few
+  // months and move them if the peaks move.
   startPresenceStats(getOnlineCount);
   server.get('/api/presence-stats', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

@@ -187,9 +187,12 @@ function isEligible(record, now = Date.now()) {
  * Send to everyone eligible right now.
  *
  * @param {{title: string, body: string, tag?: string, url?: string}} payload
+ * @param {{only?: (record: {tzOffset: number}) => boolean}} [options]
+ *   only: limit the send to these subscribers (e.g. one Prime Time window's
+ *   timezones). Anyone it excludes isn't counted as skipped.
  * @returns {Promise<{sent: number, skipped: number, pruned: number}>}
  */
-async function broadcast(payload) {
+async function broadcast(payload, { only } = {}) {
   if (!configured) return { sent: 0, skipped: 0, pruned: 0 };
 
   const now = Date.now();
@@ -199,6 +202,7 @@ async function broadcast(payload) {
   let pruned = 0;
 
   const targets = Array.from(subscriptions.values()).filter((record) => {
+    if (only && !only(record)) return false;
     if (isEligible(record, now)) return true;
     skipped += 1;
     return false;
