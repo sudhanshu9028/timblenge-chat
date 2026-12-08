@@ -92,6 +92,16 @@
     color: $color-message-system;
   }
 
+  // The "ping me when people are online" card, inline in the transcript.
+  .inlinePrompt {
+    align-self: center;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 360px;
+    margin: $spacing-xs 0;
+  }
+
   .typingIndicator {
     margin-bottom: $spacing-xs;
     font-size: $font-size-xs;

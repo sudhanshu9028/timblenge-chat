@@ -81,6 +81,18 @@ const SCHEMA = [
   )`,
 ];
 
+// Columns added to existing tables later. Run after SCHEMA, and a failure here
+// is logged rather than fatal: it should cost one feature's numbers, not take
+// the whole database (and push subscriptions with it) offline.
+const MIGRATIONS = [
+  // Dec 2026: how long abandoned searches had waited (see matchStats.js).
+  `alter table match_stats
+    add column if not exists abandoned_under_10s integer not null default 0,
+    add column if not exists abandoned_10_to_20s integer not null default 0,
+    add column if not exists abandoned_20_to_60s integer not null default 0,
+    add column if not exists abandoned_over_60s integer not null default 0`,
+];
+
 /**
  * Resolves to the client once the tables exist, or to null when there is no
  * database (or it couldn't be reached — logged, never thrown).
@@ -95,6 +107,13 @@ function ready() {
   readyPromise = (async () => {
     try {
       for (const statement of SCHEMA) await client.unsafe(statement);
+      for (const statement of MIGRATIONS) {
+        try {
+          await client.unsafe(statement);
+        } catch (error) {
+          console.error('[db] migration failed, carrying on:', error.message);
+        }
+      }
       console.info('[db] connected');
       return client;
     } catch (error) {

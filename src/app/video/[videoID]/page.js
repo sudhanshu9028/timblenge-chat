@@ -9,11 +9,14 @@ import DisconnectedPanel from '@/app/components/DisconnectedPanel';
 import WaitingOptions from '@/app/components/WaitingOptions';
 import { track, EVENTS } from '@/lib/analytics';
 import { bump, recordChatDuration } from '@/lib/profile';
+import { getPushCapability, subscribeToPush } from '@/lib/push';
 import styles from '@/styles/video.module.scss';
 
 // How long we search before offering something else to do. The search itself
-// keeps running — this is only when the options appear.
-const WAITING_OPTIONS_DELAY_MS = 60_000;
+// keeps running — this is only when the options appear. It was a minute, but
+// about nine in ten video searches were abandoned (Nov–Dec 2026), most of
+// them before then, so the way out to text has to show up sooner.
+const WAITING_OPTIONS_DELAY_MS = 20_000;
 
 export default function VideoPage() {
   const { videoID } = useParams();
@@ -46,6 +49,11 @@ export default function VideoPage() {
   // Ask once, on an explicit click — browsers ignore (and users resent)
   // permission prompts that fire on page load.
   const handleEnableNotify = async () => {
+    // iOS Safari only allows notifications for home-screen apps.
+    if (getPushCapability() === 'needs-install') {
+      setNotifyState('needs-install');
+      return;
+    }
     if (typeof Notification === 'undefined') {
       setNotifyState('denied');
       return;
@@ -60,6 +68,15 @@ export default function VideoPage() {
         notifyArmedRef.current = true;
         setNotifyState('granted');
         track(EVENTS.PUSH_SUBSCRIBED, { kind: 'in_tab', mode: 'video' });
+        // The same permission covers the daily "people are online" push, which
+        // is what can bring them back after this tab is closed. The card says
+        // so under the button. Without this, granting here meant the push
+        // prompt never showed again and they were never subscribed.
+        subscribeToPush().then((result) => {
+          if (result === 'subscribed') {
+            track(EVENTS.PUSH_SUBSCRIBED, { kind: 'web_push', context: 'video_waiting' });
+          }
+        });
       } else {
         setNotifyState('denied');
         track(EVENTS.PUSH_DENIED, { kind: 'in_tab', mode: 'video' });

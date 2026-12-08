@@ -18,11 +18,19 @@ const RIDDLE_AFTER_SECONDS = 15;
 /**
  * The waiting state for both chat and video.
  *
- * Users now wait up to a minute instead of three seconds, so this has to give
- * them something to read while the queue works. The copy changes as time
- * passes so the wait feels like progress rather than a hang.
+ * Text chat hands over to the AI after `aiAfterSeconds` (20 by default, sent
+ * by the server). Video has no AI and can wait much longer, so this gives
+ * people something to read while the queue works, and the copy changes as
+ * time passes so the wait feels like progress rather than a hang.
+ *
+ * @param {number} aiAfterSeconds  text only: when the AI takes over
  */
-export default function SearchingState({ mode = 'text', onlineCount = 0, showRiddle = true }) {
+export default function SearchingState({
+  mode = 'text',
+  onlineCount = 0,
+  showRiddle = true,
+  aiAfterSeconds = 20,
+}) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -34,8 +42,11 @@ export default function SearchingState({ mode = 'text', onlineCount = 0, showRid
   if (elapsed >= 45) headline = 'Still looking — it can take a moment when it’s quiet.';
   else if (elapsed >= 20) headline = 'Still looking…';
 
-  // Text chat hands over to the AI at 60s, so warn just before it happens.
-  const showAiHint = mode === 'text' && elapsed >= 35;
+  // Warn halfway through the wait, so the AI arriving isn't a surprise.
+  const showAiHint = mode === 'text' && elapsed >= aiAfterSeconds / 2;
+  // A riddle that vanishes a few seconds later, when the AI arrives, is just
+  // clutter, so text only gets one when the wait is long.
+  const riddleHasTime = mode !== 'text' || aiAfterSeconds >= 45;
   const primeTimeSoon = getPrimeTimeState().status !== 'later';
 
   return (
@@ -55,7 +66,7 @@ export default function SearchingState({ mode = 'text', onlineCount = 0, showRid
         </p>
       )}
 
-      {showRiddle && elapsed >= RIDDLE_AFTER_SECONDS && <RiddleGame />}
+      {showRiddle && riddleHasTime && elapsed >= RIDDLE_AFTER_SECONDS && <RiddleGame />}
 
       {/* Only mention Prime Time when it's close enough to act on. */}
       {elapsed >= 20 && primeTimeSoon && <PrimeTimeBanner variant="compact" />}

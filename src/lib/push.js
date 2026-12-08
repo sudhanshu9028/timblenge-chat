@@ -97,6 +97,26 @@ async function sendToServer(subscription) {
   return res.ok;
 }
 
+const WAITING_OFFER_KEY = 'anoniz-push-offered-waiting';
+
+/**
+ * Should the "ping me when people are online" card appear now that this
+ * visitor has found nobody free? True at most once per visit, and only when
+ * there's something to offer: a button, or (on iOS) the add-to-home-screen
+ * hint. Calling it uses up the visit's one offer.
+ */
+export function shouldOfferPushWhileWaiting() {
+  const capability = getPushCapability();
+  if (capability !== 'available' && capability !== 'needs-install') return false;
+  try {
+    if (sessionStorage.getItem(WAITING_OFFER_KEY)) return false;
+    sessionStorage.setItem(WAITING_OFFER_KEY, '1');
+  } catch {
+    // Storage blocked: offering on every AI handover beats never offering.
+  }
+  return true;
+}
+
 const RESYNC_KEY = 'anoniz-push-resynced';
 
 /**

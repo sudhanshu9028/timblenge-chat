@@ -11,6 +11,8 @@ import { AI_DISPLAY_NAME } from '@/lib/aiIdentity';
 import { track, EVENTS } from '@/lib/analytics';
 import { bump, recordChatDuration } from '@/lib/profile';
 import WouldYouRather from '@/app/components/WouldYouRather';
+import PushPrompt from '@/app/components/PushPrompt';
+import { shouldOfferPushWhileWaiting } from '@/lib/push';
 import ViewOnceViewer, { ViewOnceBubble } from '@/app/components/ViewOnceViewer';
 import { prepareImage, emitWithAck } from '@/lib/viewOnce';
 import gameStyles from '@/styles/game.module.scss';
@@ -26,6 +28,9 @@ export default function ChatPage() {
   const [showReconnectButton, setShowReconnectButton] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [onlineCount, setOnlineCount] = useState(0);
+  // When the AI takes over if nobody turns up. The server sends the real
+  // value; this default only covers the moment before it arrives.
+  const [aiAfterSeconds, setAiAfterSeconds] = useState(20);
 
   // Reconnect-with-last-stranger: 'unavailable' | 'available' | 'pending'
   const [reconnectState, setReconnectState] = useState('unavailable');
@@ -209,23 +214,17 @@ export default function ChatPage() {
     setIsBotChat(false);
     setReconnectState('unavailable');
 
+    // One message: "this conversation is over". The new page below joins the
+    // queue on its own socket. This used to send 'next' (which re-queued this
+    // socket) and then drop the socket, so whoever was waiting got matched
+    // with someone who left a split second later.
     const socket = connectSocket();
-    const interestsStr = sessionStorage.getItem('interests') || '';
-    const interests = interestsStr
-      ? interestsStr
-          .split(',')
-          .map((i) => i.trim())
-          .filter(Boolean)
-      : [];
     if (socket && socket.connected) {
-      socket.emit('next', { interests });
+      socket.emit('next');
     }
     setConnected(false);
     setIsSearching(true);
     setShowReconnectButton(false);
-    if (socket && socket.connected) {
-      socket.emit('leave-chat');
-    }
     disconnectSocket();
     const newChatId = uuidv4();
     sessionStorage.setItem('chatInitiated', 'true');
@@ -342,6 +341,11 @@ export default function ChatPage() {
       setOnlineCount(typeof count === 'number' ? count : 0);
     });
 
+    // Nobody free yet; the server says when the AI will step in.
+    socket.on('searching', ({ aiAfterMs } = {}) => {
+      if (Number.isFinite(aiAfterMs)) setAiAfterSeconds(Math.round(aiAfterMs / 1000));
+    });
+
     socket.on('matched', () => {
       // Real user matched — clear any bot state
       setIsBotChat(false);
@@ -428,12 +432,18 @@ export default function ChatPage() {
       track(EVENTS.MATCH_BOT);
       bump({ aiChats: 1 });
 
+      // Finding the site empty is when "tell me when people are here" makes
+      // sense. Once per visit, so pressing Next doesn't repeat it. Decided
+      // here, not inside the updater: React may run an updater twice, and
+      // the second run would see the once-per-visit flag already set.
+      const offerPush = shouldOfferPushWhileWaiting();
       setMessages((prev) => [
         ...prev,
         {
           from: 'system',
           text: `No one's free right now — you're chatting with ${AI_DISPLAY_NAME}. We'll swap you to a real person as soon as one shows up.`,
         },
+        ...(offerPush ? [{ from: 'system', pushPrompt: true }] : []),
       ]);
 
       // Request greeting from server (server calls Gemini)
@@ -576,10 +586,11 @@ export default function ChatPage() {
     };
   }, []);
 
-  // There is deliberately no search timeout here any more. The server now
-  // waits a full minute for a real person and then hands the user to the AI,
-  // so searching always resolves — a client-side timeout would only race it
-  // and eject people out of a queue that was about to match them.
+  // There is deliberately no search timeout here. The server waits a short
+  // while for a real person (it sends the exact delay with 'searching') and
+  // then hands the user to the AI, so searching always resolves — a
+  // client-side timeout would only race it and eject people out of a queue
+  // that was about to match them.
 
   function handleTyping() {
     if (connected && !isBotChat) {
@@ -640,28 +651,36 @@ export default function ChatPage() {
           className={`${styles.chatBox} ${showGameChip ? styles.chatBoxWithChip : ''}`}
           ref={chatRef}
         >
-          {isSearching && <SearchingState mode="text" onlineCount={onlineCount} />}
-          {messages.map((msg, index) => (
-            <div
-              key={index}
-              className={
-                msg.from === 'me'
-                  ? styles.myMsg
-                  : msg.from === 'stranger'
-                    ? styles.theirMsg
-                    : styles.system
-              }
-            >
-              {msg.text && <span>{msg.text}</span>}
-              {msg.viewOnce && (
-                <ViewOnceBubble
-                  mine={msg.from === 'me'}
-                  status={msg.viewOnce.status}
-                  onOpen={() => openViewOnce(msg.viewOnce.id)}
-                />
-              )}
-            </div>
-          ))}
+          {isSearching && (
+            <SearchingState mode="text" onlineCount={onlineCount} aiAfterSeconds={aiAfterSeconds} />
+          )}
+          {messages.map((msg, index) =>
+            msg.pushPrompt ? (
+              <div key={index} className={styles.inlinePrompt}>
+                <PushPrompt eligible context="waiting" />
+              </div>
+            ) : (
+              <div
+                key={index}
+                className={
+                  msg.from === 'me'
+                    ? styles.myMsg
+                    : msg.from === 'stranger'
+                      ? styles.theirMsg
+                      : styles.system
+                }
+              >
+                {msg.text && <span>{msg.text}</span>}
+                {msg.viewOnce && (
+                  <ViewOnceBubble
+                    mine={msg.from === 'me'}
+                    status={msg.viewOnce.status}
+                    onOpen={() => openViewOnce(msg.viewOnce.id)}
+                  />
+                )}
+              </div>
+            )
+          )}
           {/* Human pairs only — hidden entirely during AI chats. */}
           {connected && !isBotChat && (
             <WouldYouRather

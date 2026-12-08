@@ -8,7 +8,7 @@ import styles from '@/styles/chatPanels.module.scss';
 const ONLINE_COUNT_MIN = 5;
 
 /**
- * Shown over the video preview once a search passes a minute.
+ * Shown over the video preview once a search passes 20 seconds.
  *
  * Critically, the search keeps running underneath this — the page used to
  * eject the user at 60s, which made video a dead end at low traffic. Every
@@ -16,7 +16,7 @@ const ONLINE_COUNT_MIN = 5;
  *
  * @param {() => void} onSwitchToText  leave the video queue for text chat
  * @param {() => void} onNotify        ask for notification permission
- * @param {'idle'|'granted'|'denied'} notifyState
+ * @param {'idle'|'granted'|'denied'|'needs-install'} notifyState
  * @param {() => void} onDismiss       hide the card, keep searching
  * @param {number}     onlineCount
  */
@@ -43,7 +43,8 @@ export default function WaitingOptions({
 
       <p className={styles.waitingTitle}>Still looking for someone</p>
       <p className={styles.waitingSub}>
-        We haven’t stopped — you’re still in the queue. Here’s what you can do in the meantime.
+        We haven’t stopped — you’re still in the queue. Video is quiet right now, and text chat
+        usually gets you talking sooner.
       </p>
 
       <div className={styles.panelActions}>
@@ -60,14 +61,22 @@ export default function WaitingOptions({
             type="button"
             onClick={onNotify}
             className={styles.btnSecondary}
-            disabled={notifyState === 'denied'}
+            disabled={notifyState === 'denied' || notifyState === 'needs-install'}
           >
             {notifyState === 'denied'
               ? 'Notifications are blocked in your browser'
-              : 'Ping me when someone joins'}
+              : notifyState === 'needs-install'
+                ? 'Add Anoniz to your home screen to get pings'
+                : 'Ping me when someone joins'}
           </button>
         )}
       </div>
+
+      {notifyState === 'idle' && (
+        <p className={styles.pushHint}>
+          We’ll also let you know when people are online, at most once a day.
+        </p>
+      )}
 
       <RiddleGame />
 

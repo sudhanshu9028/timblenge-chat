@@ -26,10 +26,13 @@ const handle = app.getRequestHandler();
 // down when testing) without a code change.
 const num = (name, fallback) => parseInt(process.env[name], 10) || fallback;
 
-// How long a user waits for a real human before the AI takes over. This used
-// to be 3s, which deleted them from the queue almost immediately and made it
-// nearly impossible for two real visitors to ever find each other.
-const BOT_FALLBACK_DELAY_MS = num('BOT_FALLBACK_DELAY_MS', 60_000);
+// How long a user waits for a real human before the AI takes over. 3s was too
+// short: it pulled people out of the queue before two visitors could meet.
+// 60s was too long: in Nov–Dec 2026 human matches landed after 2–10s on
+// average, yet most searches were abandoned before the AI ever arrived. A
+// person who turns up later can still take over from the AI (see
+// isStealableFromBot), so a short wait here costs few real matches.
+const BOT_FALLBACK_DELAY_MS = num('BOT_FALLBACK_DELAY_MS', 20_000);
 // A user already talking to the AI is handed back to a real human the moment
 // one shows up — unless they look genuinely engaged, in which case we leave
 // the conversation alone rather than yanking them out of it.
@@ -742,6 +745,9 @@ app.prepare().then(() => {
         waitingUsers.add(socket.id);
         // Start bot fallback timer
         startBotFallbackTimer(socket.id);
+        // The waiting screen times its "the AI is coming" hint off this, so
+        // tuning the delay by env var doesn't leave the copy out of step.
+        socket.emit('searching', { aiAfterMs: BOT_FALLBACK_DELAY_MS });
       }
     });
 
@@ -861,58 +867,37 @@ app.prepare().then(() => {
       socket.emit('bot-greeting', reply);
     });
 
-    socket.on('next', (data) => {
-      // Validate socket is still connected
-      if (!isSocketConnected(io, socket.id)) return;
-
-      viewOnce.purgeFor(socket.id);
+    // "Next chat" ends the current conversation and nothing else. The page
+    // then moves to a new chat id and joins the queue on a fresh socket.
+    //
+    // This used to put the old socket back in the queue too, just before the
+    // page dropped it. Whoever was waiting got paired with a socket that
+    // vanished a moment later ("Stranger connected", then "Stranger
+    // disconnected"), someone talking to the AI could be pulled out of it for
+    // the same ghost, and every click logged an abandoned search.
+    socket.on('next', () => {
+      // Pressing Next while still searching restarts the search; it isn't
+      // someone giving up, so it shouldn't count as one.
+      matchStats.searchWithdrawn(socket.id);
       matchStats.conversationEnded(socket.id);
-      matchStats.searchStarted(socket.id, 'text');
-      const partnerId = userSocketMap.get(socket.id);
-
-      if (partnerId && isSocketConnected(io, partnerId)) {
-        // This user chose someone new, so they aren't reconnectable.
-        io.to(partnerId).emit('partner-left', { canReconnect: false });
-        waitingUsers.delete(partnerId);
-        userSocketMap.delete(partnerId);
-      }
-
-      userSocketMap.delete(socket.id);
-
-      // Update interests if provided
-      const interests = (data && data.interests) || [];
-      if (interests.length > 0) {
-        userInterests.set(
-          socket.id,
-          interests.map((i) => i.toLowerCase().trim())
-        );
-      }
-
-      // Remove old entry if present before re-adding
-      waitingUsers.delete(socket.id);
-
-      socket.emit('rejoined');
-
-      // Clear any existing bot timers
       clearBotTimers(socket.id);
-
       endGame(io, socket.id);
+      viewOnce.purgeFor(socket.id);
 
       // Moving on means giving up the reconnect offer
       cancelReconnect(io, socket.id);
       lastPartner.delete(socket.id);
 
-      // Real waiting users first, then anyone we can pull out of an AI chat
-      const match = findAnyPeer(io, socket.id, userInterests.get(socket.id));
-
-      if (match) {
-        pairSockets(socket.id, match.peerId, { fromBot: match.fromBot });
-      } else {
-        // No valid peer found, add to queue
-        waitingUsers.add(socket.id);
-        // Start bot fallback timer
-        startBotFallbackTimer(socket.id);
+      const partnerId = userSocketMap.get(socket.id);
+      if (partnerId) {
+        // They chose someone new, so there's nobody to reconnect with.
+        io.to(partnerId).emit('partner-left', { canReconnect: false });
+        userSocketMap.delete(partnerId);
       }
+
+      waitingUsers.delete(socket.id);
+      userSocketMap.delete(socket.id);
+      userInterests.delete(socket.id);
     });
 
     socket.on('disconnect', () => {

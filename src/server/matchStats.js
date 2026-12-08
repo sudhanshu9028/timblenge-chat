@@ -10,7 +10,8 @@
 //   ai_matches     the fallback timer fired and the AI took over (text only)
 //   abandoned      they left or closed the tab while still waiting
 // plus ai_upgrades, when someone already talking to the AI is moved over to a
-// newly arrived person.
+// newly arrived person. Abandoned searches are also split by how long the
+// person had waited, which is what the AI fallback delay should be set from.
 //
 // Conversations between two people are measured when they end: how long they
 // lasted, and whether both sides said anything.
@@ -34,7 +35,20 @@ const COUNTERS = [
   'chat_seconds_sum',
   'chats_over_2min',
   'chats_both_talked',
+  // How long abandoned searches had been waiting. These four add up to
+  // `abandoned` from Dec 2026 on; older rows have zeros here.
+  'abandoned_under_10s',
+  'abandoned_10_to_20s',
+  'abandoned_20_to_60s',
+  'abandoned_over_60s',
 ];
+
+function abandonBucket(waitMs) {
+  if (waitMs < 10_000) return 'abandoned_under_10s';
+  if (waitMs < 20_000) return 'abandoned_10_to_20s';
+  if (waitMs < 60_000) return 'abandoned_20_to_60s';
+  return 'abandoned_over_60s';
+}
 
 const searchStarts = new Map(); // socketId -> { mode, at }
 const conversations = new Map(); // socketId -> shared { mode, at, said: Set }
@@ -70,6 +84,16 @@ function endSearch(socketId) {
   const start = searchStarts.get(socketId);
   searchStarts.delete(socketId);
   return start;
+}
+
+/**
+ * Take back a search that is being replaced by a new one (Next pressed while
+ * still waiting). It has no outcome, so it shouldn't count as a search either.
+ * Bumped against the hour it started in, which is where it was counted.
+ */
+function searchWithdrawn(socketId) {
+  const start = endSearch(socketId);
+  if (start) bump(start.mode, start.at, 'searches', -1);
 }
 
 /**
@@ -123,7 +147,11 @@ function conversationEnded(socketId) {
 /** They left, or closed the tab. Ends whatever they were doing. */
 function left(socketId) {
   const start = endSearch(socketId);
-  if (start) bump(start.mode, Date.now(), 'abandoned');
+  if (start) {
+    const now = Date.now();
+    bump(start.mode, now, 'abandoned');
+    bump(start.mode, now, abandonBucket(now - start.at));
+  }
   conversationEnded(socketId);
 }
 
@@ -154,7 +182,11 @@ async function flush() {
           chats_ended = match_stats.chats_ended + excluded.chats_ended,
           chat_seconds_sum = match_stats.chat_seconds_sum + excluded.chat_seconds_sum,
           chats_over_2min = match_stats.chats_over_2min + excluded.chats_over_2min,
-          chats_both_talked = match_stats.chats_both_talked + excluded.chats_both_talked
+          chats_both_talked = match_stats.chats_both_talked + excluded.chats_both_talked,
+          abandoned_under_10s = match_stats.abandoned_under_10s + excluded.abandoned_under_10s,
+          abandoned_10_to_20s = match_stats.abandoned_10_to_20s + excluded.abandoned_10_to_20s,
+          abandoned_20_to_60s = match_stats.abandoned_20_to_60s + excluded.abandoned_20_to_60s,
+          abandoned_over_60s = match_stats.abandoned_over_60s + excluded.abandoned_over_60s
       `;
     }
   } catch (error) {
@@ -200,7 +232,11 @@ async function getMatchStats(days = 7) {
       sum(chats_ended)::int as chats_ended,
       sum(chat_seconds_sum)::bigint as chat_seconds_sum,
       sum(chats_over_2min)::int as chats_over_2min,
-      sum(chats_both_talked)::int as chats_both_talked
+      sum(chats_both_talked)::int as chats_both_talked,
+      sum(abandoned_under_10s)::int as abandoned_under_10s,
+      sum(abandoned_10_to_20s)::int as abandoned_10_to_20s,
+      sum(abandoned_20_to_60s)::int as abandoned_20_to_60s,
+      sum(abandoned_over_60s)::int as abandoned_over_60s
     from match_stats
     where hour_start >= date_trunc('day', now()) - make_interval(days => ${span - 1}::int)
     group by 1, 2
@@ -216,6 +252,14 @@ async function getMatchStats(days = 7) {
       humanMatches: r.human_matches,
       aiMatches: r.ai_matches,
       abandoned: r.abandoned,
+      // Seconds waited before giving up. Only covers searches since Dec 2026,
+      // so on older days these sum to less than `abandoned`.
+      abandonedAfter: {
+        under10s: r.abandoned_under_10s,
+        from10to20s: r.abandoned_10_to_20s,
+        from20to60s: r.abandoned_20_to_60s,
+        over60s: r.abandoned_over_60s,
+      },
       aiUpgrades: r.ai_upgrades,
       humanMatchRatePct: pct(r.human_matches, ended),
       avgWaitSeconds: r.human_matches
@@ -235,6 +279,7 @@ module.exports = {
   searchStarted,
   paired,
   matchedWithAi,
+  searchWithdrawn,
   messageSent,
   conversationEnded,
   left,
